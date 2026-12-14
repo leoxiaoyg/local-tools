@@ -107,6 +107,8 @@ EXACT_EN = {
     "未发现拍摄信息": "No shooting info found",
     "全部文件处理失败。": "All files failed.",
     "# 失败清单": "# Failed items",
+    "请选择音频文件": "Choose an audio file",
+    "文件过大，最大支持 100MB": "File too large (max 100MB)",
 }
 
 PATTERNS = (
@@ -116,6 +118,13 @@ PATTERNS = (
     (re.compile(r"^不支持的输出格式: (.+)$"), "Unsupported output format: {0}"),
     (re.compile(r"^不支持的格式: (.+)$"), "Unsupported format: {0}"),
     (re.compile(r"^不支持的视频格式: (.+)$"), "Unsupported video format: {0}"),
+    (
+        re.compile(r"^不支持的音频格式: (.+)。当前仅支持 M4A → MP3$"),
+        "Unsupported audio format: {0}. Only M4A → MP3 for now",
+    ),
+    (re.compile(r"^不支持的音频格式: (.+)$"), "Unsupported audio format: {0}"),
+    (re.compile(r"^暂不支持导出为 (.+)，当前仅支持 MP3$"), "Export as {0} is not supported yet. Only MP3 for now"),
+    (re.compile(r"^音频转换失败: (.+)$"), "Audio conversion failed: {0}"),
     (re.compile(r"^不支持的分辨率: (.+)$"), "Unsupported resolution: {0}"),
     (re.compile(r"^不支持的转换类型: (.+)$"), "Unsupported conversion: {0}"),
     (re.compile(r"^不支持的压缩强度: (.+)$"), "Unsupported compression preset: {0}"),

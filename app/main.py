@@ -12,6 +12,7 @@ from urllib.parse import quote, unquote
 from app.i18n import current_lang, localize_items, parse_lang, translate_text
 
 from app.batch import run_batch
+from app.audio_convert import MAX_AUDIO_BYTES, convert_audio_file
 from app.converter import AUDIO_FORMATS, MAX_VIDEO_BYTES, convert_uploaded_file
 from app.csv_clean import clean_csv
 from app.csv_excel import csv_to_excel, excel_to_csv
@@ -163,6 +164,36 @@ async def convert_video(
 
     try:
         output_path, info = convert_uploaded_file(content, file.filename, format)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    return FileResponse(
+        path=output_path,
+        media_type=info["mime"],
+        filename=info["filename"],
+        background=BackgroundTask(_cleanup, output_path),
+    )
+
+
+@app.post("/api/audio/convert")
+async def convert_audio(
+    file: UploadFile = File(...),
+    format: str = Form("mp3"),
+):
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="请选择音频文件")
+
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="文件为空")
+
+    if len(content) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=400, detail="文件过大，最大支持 100MB")
+
+    try:
+        output_path, info = convert_audio_file(content, file.filename, format)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except RuntimeError as exc:

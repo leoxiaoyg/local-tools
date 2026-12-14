@@ -4,7 +4,7 @@
 
 | # | 步骤 | 输入 | 预期 | 结果 |
 |---|---|---|---|---|
-| 1 | `python -m app --help` | 无 | 列出 image / exif / pdf / csv / video，退出 0 | |
+| 1 | `python -m app --help` | 无 | 列出 image / exif / pdf / csv / video / audio，退出 0 | |
 | 2 | `python -m app --lang en image compress 不存在.jpg` | 无此文件 | stderr：`File not found`，退出非 0 | |
 | 3 | `image compress a.jpg -o a_small.jpg` | 小 JPEG | 产出文件，stdout 含「已写入」 | |
 | 4 | `image convert a.jpg --format webp -o a.webp` | 同上 | 产出 `.webp` | |
@@ -27,6 +27,8 @@
 | 20 | `video audio nope.txt`（`--lang en`） | 非视频 | 退出非 0，stderr 含 `Unsupported video format` | |
 | 21 | `video compress a.mp4 --crf 40` | 短片 | 退出非 0 | |
 | 22 | `image compress a.jpg bad.txt -o out.zip`（`--lang en`） | 一张图 + 一个非图片 | zip 内 `errors.txt` 含 `# Failed items`，且失败原因是英文 | |
+| 23 | `audio convert sample.m4a -o out.mp3` | 短 M4A | 产出 mp3 | |
+| 24 | `audio convert nope.txt`（`--lang en`） | 非音频 | 退出非 0，含 Unsupported audio | |
 
 可复跑脚本（项目根目录）：`python tests/cli_smoke.py`，通过时打印 `CLI_SMOKE_OK`。
 

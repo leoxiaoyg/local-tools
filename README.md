@@ -11,6 +11,7 @@ Source is **AGPL-3.0**. You need Python to run it; there is no packaged installe
 | Tool | Path | Notes |
 |------|------|------|
 | Video → audio | `/video.html` | Extract MP3, WAV, AAC, M4A, OGG, FLAC |
+| Audio convert | `/audio-convert.html` | M4A → MP3 for now |
 | Video compress | `/video-compress.html` | Resolution + CRF; MP4 / WebM |
 | Image compress | `/image.html` | Shrink size; optional size cap; batch zip |
 | Image convert | `/image-convert.html` | JPG / PNG / WebP, scale, crop; batch zip |
@@ -89,7 +90,7 @@ export LT_PIP_PROXY=http://127.0.0.1:7897
 
 ## CLI
 
-Same handlers as the web UI; no HTTP. Covers image compress / convert / watermark, video audio / compress, EXIF, PDF merge / compress / split / encrypt / decrypt, CSV clean. No Office convert on CLI.
+Same handlers as the web UI; no HTTP. Covers image compress / convert / watermark, video audio / compress, audio M4A→MP3, EXIF, PDF merge / compress / split / encrypt / decrypt, CSV clean. No Office convert on CLI.
 
 ```bash
 python -m app --help
@@ -106,6 +107,7 @@ python -m app pdf decrypt locked.pdf --password secret -o opened.pdf
 python -m app csv clean data.csv --keep sku,name
 python -m app video audio clip.mp4 --format mp3
 python -m app video compress clip.mp4 --crf 28 --resolution 720
+python -m app audio convert song.m4a -o song.mp3
 ```
 
 `--lang zh|en` (or `LT_LANG`) sets message language. Multiple inputs become a zip by default; `-o` to an existing directory writes files one by one.
@@ -150,6 +152,7 @@ local-tools/
 | Kind | Cap |
 |------|------|
 | Video | 500 MB per file; CLI batch up to 10 |
+| Audio convert | 100 MB per file; M4A → MP3 |
 | Images | 50 MB per file; batch 200 MB / 50 files |
 | CSV / Excel | 20 MB per file; clean batch 200 MB / 50 files |
 | Doc convert | 80 MB |

@@ -11,6 +11,7 @@ English README: [README.md](README.md).
 | 工具 | 路径 | 说明 |
 |------|------|------|
 | 视频转音频 | `/video.html` | 从视频提取 MP3、WAV、AAC、M4A、OGG、FLAC |
+| 音频格式转换 | `/audio-convert.html` | 当前支持 M4A → MP3 |
 | 视频压缩 | `/video-compress.html` | 调整分辨率与 CRF，输出 MP4 / WebM |
 | 图片压缩 | `/image.html` | 尽量保持画质的前提下缩小体积，可指定上限；支持批量 zip |
 | 图片转换 | `/image-convert.html` | 格式转换（JPG / PNG / WebP）、等比缩放与裁剪；支持批量 zip |
@@ -89,7 +90,7 @@ export LT_PIP_PROXY=http://127.0.0.1:7897
 
 ## 命令行
 
-和网页共用同一套处理函数，不走 HTTP。覆盖图片压缩 / 转换 / 文字水印、视频转音频 / 压缩、EXIF、PDF 合并压缩拆分与加密解密、CSV 清洗。Office 转换暂不提供。
+和网页共用同一套处理函数，不走 HTTP。覆盖图片压缩 / 转换 / 文字水印、视频转音频 / 压缩、音频 M4A→MP3、EXIF、PDF 合并压缩拆分与加密解密、CSV 清洗。Office 转换暂不提供。
 
 ```bash
 python -m app --help
@@ -106,6 +107,7 @@ python -m app pdf decrypt locked.pdf --password secret -o opened.pdf
 python -m app csv clean data.csv --keep sku,name
 python -m app video audio clip.mp4 --format mp3
 python -m app video compress clip.mp4 --crf 28 --resolution 720
+python -m app audio convert song.m4a -o song.mp3
 ```
 
 `--lang zh|en` 控制提示语言，也可设 `LT_LANG`。多文件默认打 zip；`-o` 指到已有目录就逐个写出。
@@ -150,6 +152,7 @@ local-tools/
 | 类型 | 上限 |
 |------|------|
 | 视频 | 单文件 500 MB；命令行一批最多 10 个 |
+| 音频转换 | 单文件 100 MB；首刀仅 M4A → MP3 |
 | 图片 | 单文件 50 MB；批量合计 200 MB / 最多 50 张 |
 | CSV / Excel | 单文件 20 MB；清洗批量合计 200 MB / 最多 50 个 |
 | 文档转换 | 80 MB |

@@ -64,6 +64,19 @@ def make_video(path: Path) -> None:
         raise AssertionError(f"could not make sample video\n{result.stderr[-500:]}")
 
 
+def make_m4a(path: Path) -> None:
+    cmd = [
+        imageio_ffmpeg.get_ffmpeg_exe(),
+        "-y",
+        "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+        "-c:a", "aac", "-b:a", "128k",
+        str(path),
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if result.returncode != 0 or not path.exists():
+        raise AssertionError(f"could not make sample m4a\n{result.stderr[-500:]}")
+
+
 def make_pdf(path: Path, text: str, pages: int = 1) -> None:
     doc = fitz.open()
     for index in range(pages):
@@ -87,8 +100,13 @@ def main() -> int:
 
         help_out = run(["--help"])
         expect_ok("1 help", help_out)
-        if "image" not in help_out.stdout or "pdf" not in help_out.stdout or "video" not in help_out.stdout:
-            raise AssertionError("help missing image/pdf/video")
+        if (
+            "image" not in help_out.stdout
+            or "pdf" not in help_out.stdout
+            or "video" not in help_out.stdout
+            or "audio" not in help_out.stdout
+        ):
+            raise AssertionError("help missing image/pdf/video/audio")
 
         missing = run(["image", "compress", str(work / "nope.jpg")], lang="en")
         expect_fail("2 missing file", missing)
@@ -243,10 +261,22 @@ def main() -> int:
         r = run(["image", "compress", str(img1), str(bad_image), "-o", str(mixed)], lang="en")
         expect_ok("22 errors.txt lang", r)
         with zipfile.ZipFile(mixed) as archive:
-            note = archive.read("errors.txt").decode("utf-8")
-        if "# Failed items" not in note or "Unsupported image format" not in note:
-            raise AssertionError(f"22 expected english errors.txt, got {note!r}")
+            errors_txt = archive.read("errors.txt").decode("utf-8")
+        if "# Failed items" not in errors_txt or "Unsupported image format" not in errors_txt:
+            raise AssertionError(f"22 expected english errors.txt, got {errors_txt!r}")
 
+        sample_m4a = work / "sample.m4a"
+        make_m4a(sample_m4a)
+        converted = work / "from-m4a.mp3"
+        r = run(["audio", "convert", str(sample_m4a), "-o", str(converted)])
+        expect_ok("23 audio m4a to mp3", r)
+        if not converted.exists() or converted.stat().st_size < 1:
+            raise AssertionError("23 no mp3 from m4a")
+
+        bad_audio = run(["audio", "convert", str(note)], lang="en")
+        expect_fail("24 not audio", bad_audio)
+        if "Unsupported audio format" not in (bad_audio.stderr + bad_audio.stdout):
+            raise AssertionError(f"24 expected audio format error, got {bad_audio.stderr!r}")
         print("CLI_SMOKE_OK")
         return 0
     finally:

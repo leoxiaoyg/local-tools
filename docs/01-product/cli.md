@@ -9,7 +9,7 @@
 | 做 | 不做 |
 |---|---|
 | 图片压缩、格式/尺寸转换、文字水印 | Word / PPT 等 Office 转换 |
-| 视频转音频、视频压缩 | 便携 exe |
+| 视频转音频、视频压缩、音频 M4A→MP3 | 便携 exe |
 | 查看 / 清除 EXIF | 透视、公式、Excel 清洗 |
 | PDF 合并、压缩、按页拆分或抽页、加密 / 解密 | 贴图 |
 | CSV 去空行、去重、留列 | 按单列模糊去重 |
@@ -160,6 +160,18 @@ python -m app video compress a.mp4 b.mp4 --format mp4 -o compressed-videos.zip
 
 和网页是同一套函数。多个视频逐个处理后再打包，不会一次全部读进内存。Office 转换仍只用网页。
 
+### 4.7 音频格式转换
+
+```bash
+python -m app audio convert song.m4a -o song.mp3
+```
+
+| 参数 | 含义 | 默认 |
+|---|---|---|
+| `--format` | 目前只接受 `mp3` | `mp3` |
+
+输入目前只接受 `.m4a`。说明书：`docs/01-product/audio-convert.md`。
+
 ## 5. 上限（与网页相同）
 
 | 类型 | 上限 |
@@ -169,12 +181,13 @@ python -m app video compress a.mp4 b.mp4 --format mp4 -o compressed-videos.zip
 | 按页拆分 | 最多 400 页 |
 | CSV 清洗 | 单文件 20MB / 最多 20 万行；一批最多 50 个、合计 200MB |
 | 视频 | 单文件 500MB；一批最多 10 个，逐个处理 |
+| 音频转换 | 单文件 100MB；首刀仅 M4A → MP3 |
 
 ## 6. 和非目标相关的常见误解
 
 - 这不是 HTTP 客户端。不要对 `127.0.0.1` 发请求来当 CLI。
 - 通配符在 PowerShell / bash 里可能先被 shell 展开；`cmd.exe` 里由程序自己匹配 `*`。
-- Office 转换请继续用网页。视频转音频和压缩可以用上面的命令。
+- Office 转换请继续用网页。视频转音频和压缩、音频 M4A→MP3 可以用上面的命令。
 
 ## 7. 文档索引
 

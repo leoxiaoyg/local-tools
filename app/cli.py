@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path
 
 from app.batch import run_batch, safe_entry_name
+from app.audio_convert import SUPPORTED_OUTPUT, convert_audio_file
 from app.converter import AUDIO_FORMATS, MAX_VIDEO_BYTES, convert_uploaded_file
 from app.csv_clean import clean_csv
 from app.exif_tools import inspect_exif, strip_exif
@@ -69,7 +70,10 @@ HELP = {
         "video": "视频工具",
         "video_audio": "从视频提取音频",
         "video_compress": "压缩视频",
+        "audio": "音频工具",
+        "audio_convert": "转换音频格式（首刀：M4A → MP3）",
         "audio_format": "音频格式",
+        "audio_out_format": "导出格式（当前仅 mp3）",
         "video_format": "视频输出格式",
         "crf": "画质 CRF，18 高画质到 28 小体积",
         "resolution": "分辨率上限",
@@ -121,7 +125,10 @@ HELP = {
         "video": "Video tools",
         "video_audio": "Extract audio from a video",
         "video_compress": "Compress a video",
+        "audio": "Audio tools",
+        "audio_convert": "Convert audio formats (first cut: M4A → MP3)",
         "audio_format": "Audio format",
+        "audio_out_format": "Output format (mp3 only for now)",
         "video_format": "Video output format",
         "crf": "Quality CRF, 18 sharper to 28 smaller",
         "resolution": "Resolution cap",
@@ -453,6 +460,20 @@ def _run_video_paths(lang: str, paths: list[Path], handle, output: str | None, s
     return report_written(lang, dest, _t(lang, f"成功 {len(pairs)} · 失败 {fail}"))
 
 
+def cmd_audio_convert(args: argparse.Namespace) -> int:
+    lang = args.lang
+    try:
+        paths = collect_paths(args.inputs, lang)
+
+        def handle(data: bytes, name: str) -> _Out:
+            path, info = convert_audio_file(data, name, args.format)
+            return _Out(path, info["filename"])
+
+        return _run_video_paths(lang, paths, handle, args.output, "converted.mp3", "converted-audio.zip")
+    except Exception as exc:
+        return _die(lang, str(exc))
+
+
 def cmd_video_audio(args: argparse.Namespace) -> int:
     lang = args.lang
     try:
@@ -777,6 +798,19 @@ def build_parser(lang: str) -> argparse.ArgumentParser:
     clean.add_argument("--no-drop-empty", action="store_true", help=text["no_drop_empty"])
     clean.add_argument("--no-dedupe", action="store_true", help=text["no_dedupe"])
     clean.set_defaults(func=cmd_csv_clean)
+
+    audio_group = groups.add_parser("audio", help=text["audio"], parents=[lang_parent])
+    audio_cmds = audio_group.add_subparsers(dest="cmd", required=True)
+    audio_convert = audio_cmds.add_parser("convert", help=text["audio_convert"], parents=[lang_parent])
+    audio_convert.add_argument("inputs", nargs="+", help=text["inputs"])
+    audio_convert.add_argument("-o", "--output", help=text["output"])
+    audio_convert.add_argument(
+        "--format",
+        default="mp3",
+        choices=list(SUPPORTED_OUTPUT),
+        help=text["audio_out_format"],
+    )
+    audio_convert.set_defaults(func=cmd_audio_convert)
 
     video = groups.add_parser("video", help=text["video"], parents=[lang_parent])
     video_cmds = video.add_subparsers(dest="cmd", required=True)
